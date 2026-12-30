@@ -8,7 +8,7 @@ const coins = () => { const day = Date.now() / 1000 - 86400; return Object.value
 const api = {
   config: () => ({ live: live(), chainId: HOME.id, rpc: HOME.rpc, explorer: HOME.explorer, pool: HOME.pool, router: HOME.router, launchpad: HOME.launchpad, dex: HOME.dex, lock: HOME.lock, verifier: HOME.verifier, poseidon: HOME.poseidon, virtualOkb: HOME.virtualOkb, relayer: rl.me?.address ?? null, relayFee: RELAY_FEE.toString(), okbUsd, ethUsd: rl.usd.eth, links: LINKS, assets: HOME.assets }),
   stats: () => { let okb = 0; for (const c of Object.values(S.coins)) okb += c.okb; return { live: live(), synced: ix.synced, block: S.block, notes: S.notes.filter(Boolean).length, spends: S.spent.length / 2, coins: Object.values(S.coins).filter((c) => !c.outside).length, okbInMarkets: okb, trades: S.trades.length, okbUsd }; },
-  notes: (q) => { const f = Math.max(0, +q.get('from') || 0); return { size: S.notes.length, notes: S.notes.slice(f, f + 400).filter(Boolean) }; },
+  notes: (q) => { const f = Math.max(0, +q.get('from') || 0); return { size: S.notes.length, spent: S.spent.length, notes: S.notes.slice(f, f + 400).filter(Boolean) }; },
   spent: (q) => { const f = Math.max(0, +q.get('from') || 0); return { size: S.spent.length, spent: S.spent.slice(f, f + 5000) }; },
   coins: () => ({ okbUsd, assets: S.assets, coins: coins() }), trades: (q) => S.trades.filter((t) => !q.get('token') || t.token.toLowerCase() === q.get('token').toLowerCase()).slice(-60).reverse(),
   routes: () => sv.routes(), quote: async (q) => { const r = await sv.quote(q.get('from'), q.get('to'), q.get('asset'), BigInt(q.get('amount'))); return { ...r, out: r.out.toString() }; }, order: (q) => sv.order(q.get('lock')),

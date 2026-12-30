@@ -26,8 +26,9 @@ async function run() {
   if (!st.w) return; st.syncing = true; const w = st.w;
   try {
     const c = await get('coins'); st.assets = c.assets; st.coins = Object.fromEntries(c.coins.map((x) => [x.token.toLowerCase(), x])); st.cfg.okbUsd = c.okbUsd || st.cfg.okbUsd;
-    for (;;) { const r = await get('notes?from=' + at); if (w !== st.w) return; for (const [i, note, asset, amount, inner, sealed] of r.notes) { const e = { index: i, note: big(note), asset: big(asset), amount: big(amount), inner: big(inner), sealed: getBytes(sealed) }; st.tree.set(i, e.note); const n = await W.recognise(w, e); if (n) st.all.push(n); at = i + 1; } if (!r.notes.length || at >= r.size) { at = r.size; break; } st.progress = at / r.size; say(); }
-    for (;;) { const r = await get('spent?from=' + spentAt); for (const x of r.spent) st.spent.add(big(x)); spentAt += r.spent.length; if (spentAt >= r.size) break; }
+    let upto = 0; for (;;) { const r = await get('notes?from=' + at); upto = r.spent; if (w !== st.w) return; for (const [i, note, asset, amount, inner, sealed] of r.notes) { const e = { index: i, note: big(note), asset: big(asset), amount: big(amount), inner: big(inner), sealed: getBytes(sealed) }; st.tree.set(i, e.note); const n = await W.recognise(w, e); if (n) st.all.push(n); at = i + 1; } if (!r.notes.length || at >= r.size) { at = r.size; break; } st.progress = at / r.size; say(); }
+    // read spent marks only as far as the notes just read, so a payment's change always arrives with its spent mark
+    while (spentAt < upto) { const r = await get('spent?from=' + spentAt), l = r.spent.slice(0, upto - spentAt); if (!l.length) break; for (const x of l) st.spent.add(big(x)); spentAt += l.length; }
     st.notes = st.all.filter((n) => n.amount && !st.spent.has(n.nullifier)); for (const n of st.pending) if (st.spent.has(n)) st.pending.delete(n);
     await Promise.all([...new Set(st.notes.map((n) => Number(n.asset)))].map(info)); st.synced = true; st.error = '';
   } catch (e) { st.error = e.message; } finally { st.syncing = false; say(); }
