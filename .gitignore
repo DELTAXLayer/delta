@@ -1,0 +1,10 @@
+node_modules
+contracts/out
+_dev/shots
+_studio
+brand
+data.json*
+*.solver.json*
+prover/target
+.env
+LAUNCH.md

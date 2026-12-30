@@ -1,0 +1,11 @@
+// Local DELTA: X Layer and one other chain on anvil, contracts, funded relay and solver, then the site on :8430.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process'; import { chain, ethers, root, MN } from '../test/chain.mjs';
+const port = +(process.env.PORT || 8430), a = await chain(port + 100, ['--block-time', '1']), b = await chain(port + 101, ['--block-time', '1'], 8453); const dir = path.join(os.tmpdir(), 'delta-x-dev-' + port); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+const key = (i) => ethers.HDNodeWallet.fromPhrase(MN, '', "m/44'/60'/0'/0/" + i).privateKey, Z = ethers.ZeroAddress;
+const far = { id: 8453, name: 'Base', coin: 'ETH', rpc: [b.url], explorer: 'https://basescan.org', lock: null, fromBlock: 0, assets: {} };
+const mk = async (c, s) => (await c.deploy('MockToken', [s])).getAddress(); const xeth = await mk(a, 'xETH'), usdA = await mk(a, 'USDC'), usdB = await mk(b, 'USDC'); far.lock = await (await b.deploy('HashLock', [Z])).getAddress();
+far.assets = { ETH: { token: Z, dec: 18, label: 'ETH' }, USDC: { token: usdB, dec: 18, label: 'USDC' } }; const home = { ETH: { token: xeth, dec: 18, label: 'xETH' }, USDC: { token: usdA, dec: 18, label: 'USDC' }, USDT: { token: '0x000000000000000000000000000000000000dEaD', dec: 6, label: 'USDT0' } };
+for (const [c, t] of [[a, xeth], [a, usdA], [b, usdB]]) { const m = new ethers.Contract(t, ['function transfer(address,uint256) returns (bool)'], c.w[0]); for (const i of [2, 1]) await (await m.transfer(await c.w[i].getAddress(), 10n ** 24n)).wait(); }
+const env = { ...process.env, PORT: port, RPC_196: a.url, DEPLOYMENTS: dir, DATA_PATH: path.join(dir, 'data.json'), RELAYER_KEY: key(3), SOLVER_KEY: key(2), ETH_USD: '3000', BRIDGE_JSON: JSON.stringify({ home, far: [far], confirm: 0 }), POLL_MS: '700', SOLVER_MIN_LEFT: '3600' };
+execFileSync(process.execPath, [path.join(root, 'scripts/deploy.mjs'), '196', '--yes'], { env: { ...env, DEPLOYER_KEY: key(4), TREASURY: await a.w[4].getAddress() }, stdio: 'inherit' });
+const s = spawn(process.execPath, [path.join(root, 'server/index.js')], { env, stdio: 'inherit' }); const bye = () => { s.kill(); a.stop(); b.stop(); process.exit(); }; process.on('SIGTERM', bye); process.on('SIGINT', bye); s.on('close', bye);

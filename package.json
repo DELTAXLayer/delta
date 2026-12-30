@@ -1,0 +1,1 @@
+{"name":"delta-x","version":"1.0.0","private":true,"type":"module","license":"MIT","scripts":{"start":"node server/index.js","test":"node test/all.mjs"}}
