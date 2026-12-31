@@ -14,6 +14,6 @@ export const FAR = [
 ];
 if (env.BRIDGE_JSON) { const o = JSON.parse(env.BRIDGE_JSON); if (o.home) Object.assign(HOME.assets, o.home); if (o.far) FAR.splice(0, FAR.length, ...o.far.map((f) => ({ blockSpan: 1000, confirm: 0, ...f }))); if (o.confirm !== undefined) HOME.confirm = o.confirm; }
 export const PORT = +(env.PORT || 8430), DATA = env.DATA_PATH || path.join(ROOT, 'data.json');
-export const LINKS = { x: env.X_URL || 'https://x.com/DELTAXLayer', github: env.GH_URL || 'https://github.com/DELTAXLayer/delta', mint: env.DELTA_MINT || '', site: env.SITE_URL || 'https://deltaxlayer.xyz' };
+export const LINKS = { x: env.X_URL || 'https://x.com/XLayerDELTA', github: env.GH_URL || 'https://github.com/DELTAXLayer/delta', mint: env.DELTA_MINT || '', site: env.SITE_URL || 'https://deltaxlayer.xyz' };
 export const RELAY_FEE = BigInt(env.RELAY_FEE || 500000000000000n); // 0.0005 OKB, a few times what a spend costs
 export const live = () => !!(HOME.pool && HOME.router && HOME.launchpad && HOME.lock);
