@@ -2,12 +2,12 @@
 
 https://deltaxlayer.xyz
 
-A private, post-quantum wallet, DEX, launchpad and bridge that share one shielded balance. See [docs/PROOFS.md](docs/PROOFS.md).
+A private, post-quantum wallet, DEX, perps, launchpad and bridge that share one shielded balance. See [docs/PROOFS.md](docs/PROOFS.md).
 
-- `contracts/src` StarkVerifier, ShieldedPool, Router, Launchpad, Dex, HashLock. No owner, pause or upgrade in any of them.
+- `contracts/src` StarkVerifier, ShieldedPool, Router, Launchpad, Dex, HashLock, Perps. No owner or upgrade in any of them. Perps can be closed to new positions for good; closing and withdrawing always work.
 - `prover` Rust prover, built to `client/prover.wasm` with `scripts/build-prover.sh`
 - `lib` notes, addresses (ML-KEM-768), note tree, trace builder: shared by the site and the tests
-- `server` static site, public index, gas relay, bridge solver
+- `server` static site, public index, gas relay, bridge solver, perps keeper
 - `client` the site
 
 ```
@@ -21,7 +21,7 @@ Not audited by an outside firm.
 
 | Variable | For |
 |---|---|
-| `RELAYER_KEY` | gas relay, needs a little OKB |
+| `RELAYER_KEY` | gas relay and perps keeper, needs a little OKB |
 | `SOLVER_KEY` | bridge solver, needs inventory on both sides |
 | `DATA_PATH` | index file on a persistent volume, for example `/data/delta.json` |
 | `X_URL` `GH_URL` `DELTA_MINT` | links |

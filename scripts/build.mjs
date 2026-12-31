@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const dir = fileURLToPath(new URL('../contracts/', import.meta.url)); const src = path.join(dir, 'src'), out = path.join(dir, 'out');
 const solc = process.env.SOLC || [path.join(process.env.APPDATA || '', 'svm/0.8.24/solc-0.8.24'), path.join(os.homedir(), '.svm/0.8.24/solc-0.8.24')].flatMap((p) => [p, p + '.exe']).find((p) => fs.existsSync(p));
-export const JOBS = [['Poseidon.sol', false, 200], ['StarkVerifier.sol', true, 2000], ['ShieldedPool.sol', false, 400], ['Dex.sol', false, 400], ['Launchpad.sol', true, 400], ['Router.sol', false, 400], ['HashLock.sol', false, 400], ['Mocks.sol', false, 200]];
+export const JOBS = [['Poseidon.sol', false, 200], ['StarkVerifier.sol', true, 2000], ['ShieldedPool.sol', false, 400], ['Dex.sol', false, 400], ['Launchpad.sol', true, 400], ['Router.sol', false, 400], ['HashLock.sol', false, 400], ['Perps.sol', true, 200], ['Mocks.sol', false, 200]];
 export const standardJson = (file, viaIR, runs) => {
   const sources = {}; const add = (f) => { if (sources[f]) return; const content = fs.readFileSync(path.join(src, f), 'utf8').replace(/\r\n/g, '\n'); sources[f] = { content }; for (const m of content.matchAll(/from "\.\/([^"]+)"/g)) add(m[1]); }; add(file);
   return { language: 'Solidity', sources, settings: { evmVersion: 'cancun', viaIR, optimizer: { enabled: true, runs }, outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object', 'evm.deployedBytecode.object'] } } } };
