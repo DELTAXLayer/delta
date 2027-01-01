@@ -2,9 +2,9 @@
 
 https://deltaxlayer.xyz
 
-A private, post-quantum wallet, DEX, perps, launchpad and bridge that share one shielded balance. See [docs/PROOFS.md](docs/PROOFS.md).
+A private, post-quantum wallet, DEX, perps, staking, launchpad and bridge that share one shielded balance. See [docs/PROOFS.md](docs/PROOFS.md).
 
-- `contracts/src` StarkVerifier, ShieldedPool, Router, Launchpad, Dex, HashLock, Perps. No owner or upgrade in any of them. Perps can be closed to new positions for good; closing and withdrawing always work.
+- `contracts/src` StarkVerifier, ShieldedPool, Router, Launchpad, Dex, HashLock, Perps, Staking. No owner or upgrade in any of them. Perps can be closed to new positions for good; closing and withdrawing always work.
 - `prover` Rust prover, built to `client/prover.wasm` with `scripts/build-prover.sh`
 - `lib` notes, addresses (ML-KEM-768), note tree, trace builder: shared by the site and the tests
 - `server` static site, public index, gas relay, bridge solver, perps keeper
